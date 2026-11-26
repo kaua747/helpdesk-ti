@@ -8,8 +8,8 @@
 </head>
 <body>
 <header>
-  <div><b>HelpDesk TI</b> <span>· versão monolítica</span></div>
-  <div class="usuario" id="barra" hidden><span id="quem"></span><button id="sair" type="button">Sair</button></div>
+  <div><b>HelpDesk TI</b> <span>· suporte técnico</span></div>
+  <div class="usuario" id="barra" hidden><span id="quem"></span><button id="abrir-senha" class="sec" type="button">Trocar senha</button><button id="sair" type="button">Sair</button></div>
 </header>
 
 <form class="card login" id="tela-login">
@@ -18,19 +18,83 @@
   <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required value="carla@empresa.com">
   <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
   <p><button type="submit">Entrar</button></p>
+  <p><button type="button" class="link-botao" id="abrir-recuperacao">Esqueci minha senha</button></p>
   <div id="erro-login" class="erro"></div>
   <div class="contas">Contas de exemplo (senha definida em <code>SENHA_EXEMPLO</code>, veja o README):<br>
     <code>admin@empresa.com</code> administrador · <code>carla@empresa.com</code> técnica · <code>ana@empresa.com</code> solicitante</div>
 </form>
 
+<form class="card login recuperacao" id="form-recuperacao" hidden>
+  <h1>Redefinir senha</h1>
+  <p>Informe o e-mail da sua conta. Se a recuperação por e-mail estiver configurada, enviaremos um código temporário.</p>
+  <label for="email-recuperacao">E-mail</label><input id="email-recuperacao" type="email" autocomplete="email" required>
+  <p><button type="submit">Enviar código</button></p>
+  <div id="etapa-codigo" hidden>
+    <label for="codigo-recuperacao">Código recebido por e-mail</label><input id="codigo-recuperacao" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6">
+    <label for="senha-recuperada">Nova senha</label><input id="senha-recuperada" type="password" autocomplete="new-password" minlength="8" maxlength="128">
+    <label for="confirma-recuperada">Confirme a nova senha</label><input id="confirma-recuperada" type="password" autocomplete="new-password" minlength="8" maxlength="128">
+    <p><button type="button" id="salvar-recuperacao">Salvar nova senha</button></p>
+  </div>
+  <div id="mensagem-recuperacao" class="erro" role="status"></div>
+  <button type="button" class="sec" id="voltar-login">Voltar ao login</button>
+</form>
+
 <main id="tela-sistema" hidden>
+  <form class="card redefinir-senha" id="form-senha" hidden>
+    <h2>Redefinir senha</h2>
+    <p class="muted">Confirme sua senha atual e escolha uma nova senha com pelo menos 8 caracteres, incluindo letras e números.</p>
+    <label for="senha-atual">Senha atual</label><input id="senha-atual" type="password" autocomplete="current-password" required minlength="1" maxlength="128">
+    <label for="nova-senha">Nova senha</label><input id="nova-senha" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+    <label for="confirma-senha">Confirme a nova senha</label><input id="confirma-senha" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+    <p><button type="submit">Salvar nova senha</button> <button id="cancelar-senha" class="sec" type="button">Cancelar</button></p>
+    <div id="erro-senha" class="erro" role="status"></div>
+  </form>
   <section>
+    <nav class="abas" aria-label="Áreas do sistema">
+      <button type="button" class="aba ativa" data-painel="chamados">Chamados</button>
+      <button type="button" class="aba" data-painel="inventario">Equipamentos</button>
+      <button type="button" class="aba" data-painel="guias">Guias rápidos</button>
+      <button type="button" class="aba" data-painel="duvidas">Tirar dúvidas</button>
+    </nav>
+    <div id="painel-chamados">
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <h2>Chamados</h2>
-      <table><thead><tr><th>#</th><th>Chamado</th><th>Prioridade</th><th>Status</th><th>Técnico</th><th>Prazo (SLA)</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table>
+      <div class="tabela-scroll"><table><thead><tr><th>#</th><th>Chamado</th><th>Prioridade</th><th>Status</th><th>Técnico</th><th>Prazo (SLA)</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table></div>
       <div id="erro" class="erro"></div>
     </div>
+    </div>
+    <section class="card" id="painel-inventario" hidden>
+      <h2>Equipamentos da empresa</h2>
+      <p class="muted">Consulte o patrimônio, tipo, descrição e setor dos equipamentos.</p>
+      <label for="busca-ativo">Buscar equipamento</label><input id="busca-ativo" type="search" placeholder="Patrimônio, equipamento ou setor">
+      <div class="tabela-scroll"><table><thead><tr><th>Patrimônio</th><th>Tipo</th><th>Equipamento</th><th>Setor</th><th>Ação</th></tr></thead><tbody id="lista-ativos"></tbody></table></div>
+      <form id="novo-ativo" class="form-ativo" hidden>
+        <h3>Cadastrar equipamento</h3>
+        <label for="patrimonio">Patrimônio</label><input id="patrimonio" required minlength="3" maxlength="30" pattern="[A-Za-z0-9-]+" placeholder="PAT-0004">
+        <label for="tipo-ativo">Tipo</label><select id="tipo-ativo"><option value="computador">Computador</option><option value="notebook">Notebook</option><option value="impressora">Impressora</option><option value="rede">Rede</option><option value="outro">Outro</option></select>
+        <label for="descricao-ativo">Descrição</label><input id="descricao-ativo" required minlength="2" maxlength="200">
+        <label for="setor-ativo">Setor</label><input id="setor-ativo" required minlength="2" maxlength="80">
+        <p><button type="submit">Cadastrar equipamento</button></p><div id="erro-ativo" class="erro"></div>
+      </form>
+      <div id="erro-inventario" class="erro"></div>
+    </section>
+    <section class="card" id="painel-guias" hidden>
+      <h2>Guias rápidos de diagnóstico</h2>
+      <p class="muted">Faça estas verificações iniciais. Se o problema continuar, envie o resultado junto com o chamado.</p>
+      <label for="guia">Problema</label><select id="guia">
+        <option value="internet">Computador sem internet</option><option value="computador">Computador não liga ou está lento</option><option value="impressora">Impressora não imprime</option><option value="acesso">Falha de acesso a sistema ou e-mail</option>
+      </select>
+      <div id="passos-guia" class="passos"></div>
+      <button type="button" id="usar-guia">Preparar chamado com estas verificações</button>
+      <p class="muted">As verificações são orientações; o sistema não acessa nem diagnostica automaticamente os dispositivos.</p>
+    </section>
+    <section class="card" id="painel-duvidas" hidden>
+      <h2>Dúvidas comuns de TI</h2>
+      <p class="muted">Pesquise pelo sintoma ou escolha um problema para ver verificações seguras. Se não resolver, prepare um chamado para a equipe.</p>
+      <label for="busca-duvida">Buscar dúvida</label><input type="search" id="busca-duvida" placeholder="Ex.: sem internet, tela azul, senha">
+      <div id="lista-duvidas" class="duvidas"></div>
+    </section>
   </section>
   <aside class="side">
     <form class="card" id="novo">
@@ -39,6 +103,7 @@
       <label for="descricao">Descrição</label><textarea id="descricao" rows="2" required minlength="3" maxlength="2000">O cabo está conectado, mas não navega.</textarea>
       <label for="prioridade">Prioridade</label><select id="prioridade"><option value="baixa">Baixa (72 h)</option><option value="media">Média (24 h)</option><option value="alta" selected>Alta (8 h)</option><option value="critica">Crítica (4 h)</option></select>
       <label for="ativo">Equipamento</label><select id="ativo"></select>
+      <div id="origem-guia" class="muted" hidden></div>
       <p><button type="submit">Abrir chamado</button></p>
     </form>
     <div class="card"><h2>Minhas notificações</h2><div id="avisos"></div></div>

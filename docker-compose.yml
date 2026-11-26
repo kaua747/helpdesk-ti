@@ -1,15 +1,28 @@
 services:
-  helpdesk:
-    build: .
-    ports:
-      - "127.0.0.1:8000:8000"   # só acessível pelo próprio computador
-    env_file:
-      - path: .env
-        required: false
+  usuarios:
+    build:
+      context: .
+      dockerfile: services/usuarios/Dockerfile
     environment:
+      DATABASE_URL: sqlite:////dados/usuarios.db
+      JWT_SEGREDO: ${JWT_SEGREDO:?Defina JWT_SEGREDO com 32 ou mais caracteres no arquivo .env}
+      TOKEN_MINUTOS: ${TOKEN_MINUTOS:-60}
+      LOGIN_MAX_FALHAS: ${LOGIN_MAX_FALHAS:-5}
+      LOGIN_JANELA_SEGUNDOS: ${LOGIN_JANELA_SEGUNDOS:-300}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SSL: ${SMTP_SSL:-0}
+      SMTP_TIMEOUT: ${SMTP_TIMEOUT:-8}
       DADOS_EXEMPLO: ${DADOS_EXEMPLO:-1}
+      SENHA_EXEMPLO: ${SENHA_EXEMPLO:-Helpdesk2026}
+      DOCS: ${DOCS:-1}
     volumes:
-      - dados:/dados
+      - usuarios_dados:/dados
+    expose:
+      - "8000"
     read_only: true
     tmpfs:
       - /tmp
@@ -17,6 +30,108 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  inventario:
+    build:
+      context: .
+      dockerfile: services/inventario/Dockerfile
+    environment:
+      DATABASE_URL: sqlite:////dados/inventario.db
+      JWT_SEGREDO: ${JWT_SEGREDO:?Defina JWT_SEGREDO com 32 ou mais caracteres no arquivo .env}
+      DADOS_EXEMPLO: ${DADOS_EXEMPLO:-1}
+      DOCS: ${DOCS:-1}
+    volumes:
+      - inventario_dados:/dados
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  chamados:
+    build:
+      context: .
+      dockerfile: services/chamados/Dockerfile
+    environment:
+      DATABASE_URL: sqlite:////dados/chamados.db
+      JWT_SEGREDO: ${JWT_SEGREDO:?Defina JWT_SEGREDO com 32 ou mais caracteres no arquivo .env}
+      USUARIOS_URL: http://usuarios:8000
+      INVENTARIO_URL: http://inventario:8000
+      TIMEOUT_SERVICOS: ${TIMEOUT_SERVICOS:-2.0}
+      DADOS_EXEMPLO: ${DADOS_EXEMPLO:-1}
+      DOCS: ${DOCS:-1}
+    volumes:
+      - chamados_dados:/dados
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      usuarios:
+        condition: service_healthy
+      inventario:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      USUARIOS_URL: http://usuarios:8000
+      INVENTARIO_URL: http://inventario:8000
+      CHAMADOS_URL: http://chamados:8000
+      DOCS: ${DOCS:-1}
+    ports:
+      - "127.0.0.1:8001:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      usuarios:
+        condition: service_healthy
+      inventario:
+        condition: service_healthy
+      chamados:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 10s
 
 volumes:
-  dados:
+  usuarios_dados:
+  inventario_dados:
+  chamados_dados:

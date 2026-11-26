@@ -1,0 +1,1 @@
+"""Aplicações independentes do HelpDesk."""

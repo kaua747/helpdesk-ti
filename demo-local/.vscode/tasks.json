@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Helpdesk: Testar tudo",
+      "type": "process",
+      "command": "${workspaceFolder}/../.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/demo.py", "all"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Helpdesk: Executar testes pytest",
+      "type": "process",
+      "command": "${workspaceFolder}/../.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/demo.py", "pytest"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Helpdesk: Testar arquitetura local",
+      "type": "process",
+      "command": "${workspaceFolder}/../.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/demo.py", "test"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Helpdesk: Iniciar demonstração local",
+      "type": "process",
+      "command": "${workspaceFolder}/../.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/demo.py", "serve"],
+      "problemMatcher": []
+    }
+  ]
+}
