@@ -2,7 +2,7 @@
 
 Projeto acadêmico de Arquitetura de Software. Esta versão continua a aplicação HelpDesk existente e separa os domínios de usuários, inventário e chamados. O antigo monólito segue em `app/` como referência e pode ser iniciado separadamente.
 
-> **Demonstração em vídeo:** a gravar. O roteiro de 4 a 6 minutos está em [docs/roteiro-apresentacao.md](docs/roteiro-apresentacao.md).
+> **Demonstração em vídeo:*https://drive.google.com/file/d/14Fm3wslDtJ16-eiqgyMcliRVikU1ysdP/view?usp=drive_link* a gravar. O roteiro de 4 a 6 minutos está em [docs/roteiro-apresentacao.md](docs/roteiro-apresentacao.md).
 
 ## Arquitetura
 
